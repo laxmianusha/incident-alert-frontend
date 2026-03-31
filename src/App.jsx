@@ -10,19 +10,21 @@ function App() {
     priority: "Low"
   });
 
+  const BASE_URL = "https://incident-alert-backend-production.up.railway.app";
+
   useEffect(() => {
     fetchIncidents();
     connectWebSocket();
   }, []);
 
   const fetchIncidents = async () => {
-    const res = await axios.get("http://localhost:8080/api/incidents");
+    const res = await axios.get(`${BASE_URL}/api/incidents`);
     setIncidents(res.data.reverse());
   };
 
   const connectWebSocket = () => {
     const client = new Client({
-      brokerURL: "ws://localhost:8080/ws",
+      brokerURL: "wss://incident-alert-backend-production.up.railway.app/ws",
       reconnectDelay: 5000,
     });
 
@@ -41,13 +43,13 @@ function App() {
   const createIncident = async () => {
     if (!form.title) return;
 
-    await axios.post("http://localhost:8080/api/incidents", form);
+    await axios.post(`${BASE_URL}/api/incidents`, form);
 
     setForm({ title: "", category: "", priority: "Low" });
   };
 
   const resolveIncident = async (id) => {
-    await axios.put(`http://localhost:8080/api/incidents/${id}/resolve`);
+    await axios.put(`${BASE_URL}/api/incidents/${id}/resolve`);
 
     setIncidents(prev =>
       prev.map(i => i.id === id ? { ...i, status: "RESOLVED" } : i)
@@ -66,10 +68,8 @@ function App() {
   return (
     <div style={styles.page}>
 
-      {/* HEADER */}
-      <h1 style={styles.title}>🚨 Incident Alert Management System</h1>
+      <h1 style={styles.title}>Incident Alert System</h1>
 
-      {/* FORM CARD */}
       <div style={styles.formCard}>
         <input
           style={styles.input}
@@ -100,7 +100,6 @@ function App() {
         </button>
       </div>
 
-      {/* ACTIVE */}
       <h2 style={styles.section}>Active Incidents</h2>
 
       <div style={styles.grid}>
@@ -125,7 +124,6 @@ function App() {
         ))}
       </div>
 
-      {/* RESOLVED */}
       <h2 style={styles.section}>Resolved</h2>
 
       <div style={styles.grid}>
@@ -159,9 +157,7 @@ const styles = {
     letterSpacing: "1px",
     textTransform: "uppercase",
     textShadow: "0 4px 20px rgba(255,255,255,0.2)",
-    },
-
-
+  },
 
   formCard: {
     background: "rgba(255, 255, 255, 0.1)",
@@ -169,7 +165,6 @@ const styles = {
     border: "1px solid rgba(255,255,255,0.2)",
     padding: "20px",
     borderRadius: "16px",
-    boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
     display: "flex",
     gap: "10px",
     justifyContent: "center",
@@ -185,17 +180,18 @@ const styles = {
   },
 
   button: {
-    background: "#4dabf7",
-    color: "white",
+    background: "linear-gradient(135deg, #ddb892, #b08968)",
+    color: "#3e2c23",
     border: "none",
     padding: "10px 16px",
     borderRadius: "8px",
-    cursor: "pointer"
+    cursor: "pointer",
+    fontWeight: "bold"
   },
 
   section: {
     margin: "25px 0 12px",
-    color: "#ffd166",   // soft amber
+    color: "#ffd166",
     fontWeight: "600",
     letterSpacing: "0.5px",
     textShadow: "0 2px 10px rgba(255, 209, 102, 0.4)",
@@ -208,11 +204,12 @@ const styles = {
   },
 
   card: {
-    background: "white",
+    background: "rgba(255,255,255,0.08)",
+    backdropFilter: "blur(10px)",
+    border: "1px solid rgba(255,255,255,0.15)",
+    color: "white",
     padding: "15px",
     borderRadius: "14px",
-    boxShadow: "0 8px 20px rgba(0,0,0,0.05)",
-    transition: "0.3s"
   },
 
   badge: {
